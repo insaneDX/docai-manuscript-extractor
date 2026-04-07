@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocAI Batch Extractor</title>
+  <style>
+    :root {
+      --bg: #f4efe5;
+      --panel: #fffdf8;
+      --ink: #1f2b2d;
+      --muted: #667276;
+      --accent: #0f766e;
+      --accent-2: #b45309;
+      --border: #d8d2c4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(180,83,9,0.16), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(15,118,110,0.14), transparent 32%),
+        var(--bg);
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+    .panel {
+      background: linear-gradient(180deg, rgba(255,253,248,0.96), rgba(250,244,233,0.96));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(45, 39, 24, 0.08);
+      padding: 28px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    form {
+      margin-top: 26px;
+      display: grid;
+      gap: 16px;
+    }
+    .field {
+      background: rgba(255,255,255,0.74);
+      border: 1px solid rgba(15,118,110,0.22);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+    }
+    button {
+      width: fit-content;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #155e75);
+      color: #fff;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hint {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .result {
+      margin-top: 22px;
+      background: #182025;
+      color: #edf6f6;
+      border-radius: 18px;
+      padding: 18px;
+      min-height: 160px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel">
+      <h1>DocAI Batch Extractor</h1>
+      <p>Enter an input folder and an output folder. The app will find every <code>.docx</code> file in the input folder, process them in one run, and save combined JSON and CSV outputs into the output folder you choose.</p>
+      <form id="folder-form">
+        <div class="field">
+          <label for="folderPath">Folder Path</label>
+          <input id="folderPath" name="folderPath" type="text" placeholder="C:\\Users\\chaud\\OneDrive\\Desktop\\DOCAI\\src\\services" required>
+        </div>
+        <div class="field">
+          <label for="outputPath">Output Folder</label>
+          <input id="outputPath" name="outputPath" type="text" placeholder="C:\\Users\\chaud\\OneDrive\\Desktop\\DOCAI\\outputs" required>
+        </div>
+        <button type="submit">Process Folder</button>
+        <p class="hint">If you run this in Docker, both paths must exist inside the container or be mounted into it.</p>
+      </form>
+      <pre id="result" class="result">Waiting for a folder path...</pre>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("folder-form");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const folderPath = document.getElementById("folderPath").value.trim();
+      const outputPath = document.getElementById("outputPath").value.trim();
+
+      if (!folderPath || !outputPath) {
+        result.textContent = "Please enter both folder paths.";
+        return;
+      }
+
+      result.textContent = "Scanning folder and extracting metadata...";
+
+      try {
+        const response = await fetch("/process-folder", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder_path: folderPath, output_path: outputPath })
+        });
+
+        const payload = await response.json();
+        result.textContent = JSON.stringify(payload, null, 2);
+      } catch (error) {
+        result.textContent = "Request failed. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>

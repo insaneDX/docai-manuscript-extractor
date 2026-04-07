@@ -1,0 +1,12 @@
+
+services:
+  extractor:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - C:/Users/chaud/Documents/manuscripts:/data/input
+      - C:/Users/chaud/Documents/docai-output:/data/output
+      - ./logs:/app/logs
